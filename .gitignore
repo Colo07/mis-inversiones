@@ -1,0 +1,6 @@
+datos/
+*.xlsx
+mis-inversiones-*.json
+.claude/
+# el importador menciona operaciones propias
+herramientas/

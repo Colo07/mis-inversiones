@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mis inversiones</title>
+<script>
+(function () {
+  var g = null; try { g = localStorage.getItem('mis-inversiones-tema'); } catch (e) { }
+  document.documentElement.dataset.tema = g || (matchMedia('(prefers-color-scheme:dark)').matches ? 'oscuro' : 'claro');
+})();
+</script>
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<header class="barra">
+  <div>
+    <h1>Mis inversiones</h1>
+    <span id="estado-precios" role="status"></span> <button id="btn-precios" type="button" class="texto">Actualizar precios</button>
+  </div>
+  <div class="barra-der">
+    <div class="segmento" role="group" aria-label="Moneda">
+      <button type="button" data-moneda="ARS">Pesos</button><button type="button" data-moneda="USD">Dólares</button>
+    </div>
+    <button type="button" id="btn-tema"></button>
+    <button type="button" class="pri" data-nuevo>Cargar<span class="largo"> movimiento</span></button>
+  </div>
+</header>
+<nav id="nav" aria-label="Secciones"></nav>
+<main id="vista"></main>
+<dialog id="dlg"><form id="form-mov" method="dialog"></form></dialog>
+<div id="tip" hidden></div>
+<script src="datos/datos.js" onerror="void 0"></script>
+<script src="js/motor.js"></script>
+<script src="js/precios.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
