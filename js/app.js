@@ -82,7 +82,7 @@
     <div class="acciones"><button type="button" class="pri" data-simular="${h(p.ticker)}">Simular venta</button><button type="button" data-ver="${h(p.ticker)}">Ver sus movimientos</button></div></div></div></td></tr>`;
 
   const textoNube = () => Nube.enCurso ? 'Sincronizando' : Nube.error ? Nube.error : Nube.ultima ? 'Sincronizado a las ' + Nube.ultima.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hour12: false }) : 'Sin sincronizar todavía';
-  const BIENVENIDA = () => `<section class="panel hoja"><h2>Todavía no hay datos en este dispositivo</h2>${Nube.lista ? '<p>Si ya sincronizás en otro dispositivo, entrá con el mismo mail y aparece todo.</p><div class="filtros"><button type="button" class="pri" data-vista="datos">Iniciar sesión</button></div>' : ''}<p>También podés pasar una copia: en el otro dispositivo entrá a "Datos", tocá "Exportar copia", pasate el archivo e importalo acá. Queda guardado solo en este navegador.</p>
+  const BIENVENIDA = () => `<section class="panel hoja"><h2>Todavía no hay datos en este dispositivo</h2>${Nube.lista ? '<p>Si ya sincronizás en otro dispositivo, entrá con el mismo mail y aparece todo.</p><div class="filtros"><button type="button" class="pri" data-cuenta>Iniciar sesión</button></div>' : ''}<p>También podés pasar una copia: en el otro dispositivo entrá a "Datos", tocá "Exportar copia", pasate el archivo e importalo acá. Queda guardado solo en este navegador.</p>
     <div class="filtros"><button type="button" data-importar>Importar copia</button><button type="button" data-nuevo>Empezar de cero</button><input type="file" id="archivo" accept=".json,application/json" hidden></div></section>`;
   const PINTAR = {
     resumen() {
@@ -160,11 +160,9 @@
         <p class="sub">Neto de retenciones y gastos. Bull Market informa juntas la renta y la amortización de las ONs.</p></section>`;
     },
     datos() {
-      const u = Nube.usuario(), nube = !Nube.lista ? '' : `<section class="panel hoja"><h2>Sincronización</h2>${u ? `<p>Entraste como ${h(u)}. Lo que cargues acá aparece en tus otros dispositivos al abrir la app.</p><p class="sub" id="nube-detalle">${h(textoNube())}</p>
-        <div class="filtros"><button type="button" class="pri" data-sincronizar>Sincronizar ahora</button><button type="button" data-salir>Cerrar sesión</button></div>`
-        : `<p>Entrá con tu mail para ver lo mismo en la computadora y en el celular.</p><form id="form-nube" class="campos"><label>Mail<input name="mail" type="email" autocomplete="username" required></label><label>Contraseña<input name="pass" type="password" autocomplete="current-password" required></label></form><p class="error" role="alert" id="nube-error">${h(Nube.error)}</p><div class="filtros"><button type="submit" form="form-nube" class="pri">Entrar</button></div>`}</section>`;
+      const u = Nube.usuario();
       const man = P.filter(p => !['data912', 'Binance'].includes(D.precios[p.ticker]?.fuente) && p.clase !== 'Fondo' || !D.precios[p.ticker]);
-      return `${nube}<section class="panel hoja"><h2>Copia de seguridad</h2><p>${u ? 'Aunque sincronices, conviene exportar una copia cada tanto.' : 'Los datos están guardados solo en este navegador. Exportá una copia cada vez que cargues movimientos.'}</p><div class="filtros"><button type="button" class="pri" data-exportar>Exportar copia</button><button type="button" data-importar>Importar copia</button><input type="file" id="archivo" accept=".json,application/json" hidden>${window.DATOS_INICIALES ? '<button type="button" data-restaurar>Volver a los datos importados</button>' : ''}</div></section>
+      return `<section class="panel hoja"><h2>Copia de seguridad</h2><p>${u ? 'Aunque sincronices, conviene exportar una copia cada tanto.' : 'Los datos están guardados solo en este navegador. Exportá una copia cada vez que cargues movimientos.'}</p><div class="filtros"><button type="button" class="pri" data-exportar>Exportar copia</button><button type="button" data-importar>Importar copia</button><input type="file" id="archivo" accept=".json,application/json" hidden>${window.DATOS_INICIALES ? '<button type="button" data-restaurar>Volver a los datos importados</button>' : ''}</div></section>
         <section class="panel hoja"><h2>Efectivo en Bull Market</h2><dl><dt>Pesos</dt><dd>${plata(R.caja.ARS, 'ARS', 2)}</dd><dt>Dólares MEP</dt><dd>${plata(R.caja.USD, 'USD')}</dd><dt>Dólares cable</dt><dd>${plata(R.caja.CCL, 'CCL')}</dd></dl></section>
         <section class="panel hoja"><h2>Precios sin actualización automática</h2>${man.length ? `<div class="campos">${man.map(p => `<label>${h(p.ticker)} ($${Motor.divisor(p.clase) > 1 ? ' cada 100' : ''})<input type="number" step="any" min="0" data-precio="${h(p.ticker)}" value="${D.precios[p.ticker]?.precio ?? ''}"></label>`).join('')}</div>` : '<p>Todos tus activos tienen precio automático.</p>'}</section>`;
     }
@@ -264,15 +262,36 @@
     if ($('#dlg').open || $('#vista').contains(document.activeElement) && /INPUT|SELECT/.test(document.activeElement.tagName)) recalcular(); else pintar();
     if (!antes.movimientos.length) actualizar(); return true;
   };
+  function pintarCuenta() {
+    const u = Nube.usuario();
+    $('#dlg-cuenta').innerHTML = u ? `<h2 id="cuenta-titulo">Tu cuenta</h2><p>Entraste como ${h(u)}. Lo que cargues acá aparece en tus otros dispositivos al abrir la app.</p><p class="sub" id="nube-detalle" role="status">${h(textoNube())}</p>
+      <div class="acciones"><button type="button" data-cerrar>Cerrar</button><button type="button" data-salir>Cerrar sesión</button><button type="button" class="pri" data-sincronizar>Sincronizar ahora</button></div>`
+      : `<h2 id="cuenta-titulo">Iniciar sesión</h2><p>Entrá con tu mail para ver lo mismo en la computadora y en el celular.</p><form id="form-nube"><label>Mail<input name="mail" type="email" autocomplete="username" required></label><label>Contraseña<input name="pass" type="password" autocomplete="current-password" required></label></form><p class="error" role="alert" id="nube-error">${h(Nube.error)}</p>
+      <div class="acciones"><button type="button" data-cerrar>Cancelar</button><button type="submit" form="form-nube" class="pri">Entrar</button></div>`;
+  }
   Nube.avisar = () => {
+    const c = $('#btn-cuenta'), u = Nube.usuario(); c.hidden = !Nube.lista; c.classList.toggle('dentro', !!u); c.classList.toggle('falla', !!u && !!Nube.error);
+    c.setAttribute('aria-label', u ? 'Tu cuenta' : 'Iniciar sesión'); c.title = u ? 'Tu cuenta' : 'Iniciar sesión';
     const b = $('#nube-estado'); b.hidden = !Nube.lista || !Nube.usuario() && !Nube.error; b.textContent = textoNube();
-    const d = $('#nube-detalle'); if (d) { if (Nube.usuario()) d.textContent = textoNube(); else pintar(); }
+    const d = $('#nube-detalle'); if (d) { if (Nube.usuario()) d.textContent = textoNube(); else pintarCuenta(); }
   };
   async function entrar(f) {
     const b = $('[form=form-nube]'), err = $('#nube-error'), mail = f.elements.mail.value.trim(), pass = f.elements.pass.value; b.disabled = true; err.textContent = '';
-    try { await Nube.entrar(mail, pass); document.activeElement?.blur(); Nube.error = ''; pintar(); await Nube.sincronizar(); if (!Nube.error) Efectos.aviso('Sincronización lista'); }
+    try { await Nube.entrar(mail, pass); Nube.error = ''; $('#dlg-cuenta').close(); pintar(); await Nube.sincronizar(); if (!Nube.error) Efectos.aviso('Sincronización lista'); }
     catch (e) { err.textContent = e.message; Efectos.sacudir(err); b.disabled = false; }
   }
+  // Al salir se sube lo que falte y se borran los datos de este dispositivo
+  async function cerrarSesion(b) {
+    b.disabled = true; await Nube.sincronizar(); while (Nube.enCurso) await new Promise(r => setTimeout(r, 200));
+    b.disabled = false; if (!Nube.usuario()) return pintarCuenta();
+    const n = Nube.pendientes();
+    if (!confirm(n ? `${n === 1 ? 'Hay 1 cambio que no se pudo subir y se pierde' : `Hay ${n} cambios que no se pudieron subir y se pierden`} si cerrás sesión ahora. ¿Cerrar sesión igual?` : 'Tus datos se borran de este dispositivo y siguen en la nube. Para verlos, volvé a entrar. ¿Cerrar sesión?')) return;
+    D = { ...vacio(), revision: window.DATOS_INICIALES?.revision || 1 }; ui.sim = null;
+    localStorage.setItem(CLAVE, JSON.stringify(D)); localStorage.removeItem(CLAVE + '-anterior');
+    const fin = Nube.salir(); $('#dlg-cuenta').close(); Nube.avisar(); pintar(); actualizar(); await fin;
+  }
+  // Si se cerró sesión en otra pestaña, esta también deja de mostrar los datos
+  addEventListener('storage', e => { if (e.key === 'mis-inversiones-sesion' && !e.newValue) location.reload(); });
   addEventListener('online', () => Nube.sincronizar());
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && D) Nube.sincronizar(); else if (Nube.reloj) { clearTimeout(Nube.reloj); Nube.reloj = 0; Nube.sincronizar(); } });
 
@@ -324,11 +343,12 @@
     else if ('registrarSim' in d) registrarSim();
     else if ('nuevo' in d) abrir();
     else if (d.editar) abrir(D.movimientos.find(m => m.id === d.editar));
-    else if ('cerrar' in d) $('#dlg').close();
+    else if ('cerrar' in d) b.closest('dialog').close();
+    else if ('cuenta' in d) { pintarCuenta(); $('#dlg-cuenta').showModal(); }
     else if ('borrar' in d) { if (confirm('¿Eliminar este movimiento de la app?') && aplicar(D.movimientos.filter(m => m.id !== editando.id), s => { $('.error', $('#form-mov')).textContent = s; })) { guardar(); $('#dlg').close(); pintar(); Efectos.aviso('Movimiento eliminado'); } }
     else if ('mas' in d) { ui.lim += 200; pintar(); }
     else if ('sincronizar' in d) Nube.sincronizar();
-    else if ('salir' in d) { if (confirm('Los datos quedan guardados en este dispositivo, pero dejan de sincronizarse. ¿Cerrar sesión?')) Nube.salir().then(() => { Nube.avisar(); pintar(); }); }
+    else if ('salir' in d) cerrarSesion(b);
     else if ('exportar' in d) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(D)], { type: 'application/json' })); a.download = `mis-inversiones-${hoy()}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }
     else if ('importar' in d) $('#archivo').click();
     else if ('restaurar' in d) { if (confirm('Se pierden los movimientos que cargaste a mano en la app' + (Nube.usuario() ? ', también en tus otros dispositivos' : '') + '. ¿Seguir?')) { D = structuredClone(window.DATOS_INICIALES); guardar(); pintar(); actualizar(); } }

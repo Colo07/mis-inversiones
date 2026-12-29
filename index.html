@@ -18,15 +18,17 @@
   <nav id="nav" aria-label="Secciones"></nav>
   <div class="barra-der">
     <div class="segmento" id="monedas" role="group" aria-label="Moneda">
-      <button type="button" data-moneda="ARS">Pesos</button><button type="button" data-moneda="USD">Dólares</button>
+      <button type="button" data-moneda="ARS" aria-label="Pesos"><span class="largo">Pesos</span><span class="corto">$</span></button><button type="button" data-moneda="USD" aria-label="Dólares"><span class="largo">Dólares</span><span class="corto">US$</span></button>
     </div>
     <button type="button" id="btn-tema" class="icono"><svg class="ic sol" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.4"/><path d="M10 2.2v1.6M10 16.2v1.6M2.2 10h1.6M16.2 10h1.6M4.5 4.5l1.1 1.1M14.4 14.4l1.1 1.1M15.5 4.5l-1.1 1.1M5.6 14.4l-1.1 1.1"/></svg><svg class="ic luna" viewBox="0 0 20 20" aria-hidden="true"><path d="M16.5 11.9A6.9 6.9 0 0 1 8.1 3.5a6.9 6.9 0 1 0 8.4 8.4z"/></svg></button>
-    <button type="button" class="pri" data-nuevo><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4.5v11M4.5 10h11"/></svg><span>Cargar</span></button>
+    <button type="button" id="btn-cuenta" data-cuenta hidden><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="7" r="3.2"/><path d="M3.8 16.6c.7-3 3.2-4.4 6.2-4.4s5.5 1.4 6.2 4.4"/></svg><span>Entrar</span></button>
+    <button type="button" class="pri" data-nuevo aria-label="Cargar movimiento"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4.5v11M4.5 10h11"/></svg><span>Cargar</span></button>
   </div>
 </div></header>
-<div class="estado"><span id="estado-precios" role="status"></span> <button id="btn-precios" type="button" class="texto"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10a6 6 0 1 1-1.9-4.4M16 3.2v3.2h-3.2"/></svg><span>Actualizar precios</span></button><button id="nube-estado" type="button" class="texto" data-vista="datos" hidden></button></div>
+<div class="estado"><span id="estado-precios" role="status"></span> <button id="btn-precios" type="button" class="texto"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10a6 6 0 1 1-1.9-4.4M16 3.2v3.2h-3.2"/></svg><span>Actualizar precios</span></button><button id="nube-estado" type="button" class="texto" data-cuenta hidden></button></div>
 <main id="vista"></main>
 <dialog id="dlg"><form id="form-mov" method="dialog"></form></dialog>
+<dialog id="dlg-cuenta" aria-labelledby="cuenta-titulo"></dialog>
 <div id="tip" hidden></div>
 <div id="aviso" role="status"></div>
 <script src="datos/datos.js" onerror="void 0"></script>

@@ -68,6 +68,8 @@
       const s = guardarSesion(await pedir('/auth/v1/token?grant_type=password', { method: 'POST', body: JSON.stringify({ email: mail, password: pass }) }));
       if (leer(CB)?.usuario !== s.id) escribir(CB, null);
     },
+    // Cambios de este dispositivo que todavía no llegaron a la nube
+    pendientes: () => fusionar(N.datos(), leer(CB)?.base || {}, []).subir.length,
     async salir() { const s = leer(CS); escribir(CS, null); escribir(CB, null); N.ultima = null; N.error = ''; if (s) await pedir('/auth/v1/logout?scope=local', { method: 'POST', token: s.token }).catch(() => { }); },
     // Si se perdieron los datos locales, olvidar la base evita que eso se lea como "borré todo"
     olvidar() { escribir(CB, null); },

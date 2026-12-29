@@ -90,6 +90,8 @@ dialog[open]{opacity:1;scale:1;transition-duration:.25s}dialog[open]::backdrop{o
 .digito{display:inline-block;animation:digito .5s cubic-bezier(.34,1.45,.5,1) backwards;animation-delay:calc(var(--i)*30ms)}@keyframes digito{from{opacity:0;transform:translateY(.45em);filter:blur(3px)}}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.25s}
 
+#dlg-cuenta{width:min(400px,94vw)}#dlg-cuenta h2{margin:0 0 8px}#dlg-cuenta p{overflow-wrap:anywhere}#form-nube{display:grid;gap:14px;margin-top:16px}
+#btn-cuenta{position:relative}#btn-cuenta[hidden]{display:none}#btn-cuenta.dentro{width:40px;padding:0}#btn-cuenta.dentro span{display:none}#btn-cuenta.dentro::after{content:"";position:absolute;right:7px;bottom:7px;width:9px;height:9px;border-radius:50%;background:var(--sube);border:2px solid var(--fondo)}#btn-cuenta.falla::after{background:var(--baja)}.corto{display:none}
 @media (hover:hover){
   button:hover:not(:disabled){box-shadow:inset 0 0 0 1px var(--tinta2);transition-duration:.12s}button.pri:hover:not(:disabled){box-shadow:inset 0 0 0 99px #ffffff1a}
   nav button:hover,.segmento button:hover,.chips button:hover,button.texto:hover:not(:disabled),button.activo:hover,th button:hover,.mapa button:hover{box-shadow:none!important;color:var(--tinta)}button.icono:hover{box-shadow:none!important;background:var(--hundido)}
@@ -110,6 +112,9 @@ dialog[open]{opacity:1;scale:1;transition-duration:.25s}dialog[open]::backdrop{o
   nav.abierto .extra{opacity:1;scale:1;visibility:visible;transition-duration:.25s}.extra button{justify-content:flex-start;gap:12px;font-size:16px;min-height:46px}.extra [aria-current=page]{background:var(--n0)}
   #aviso{bottom:calc(80px + env(safe-area-inset-bottom))}
 }
-@media (max-width:420px){h1{font-size:15.5px}}
+@media (max-width:860px){#btn-cuenta{width:40px;padding:0}#btn-cuenta span{display:none}}
+@media (max-width:480px){.largo{display:none}.corto{display:inline}}
+@media (max-width:420px){h1{font-size:15.5px;white-space:nowrap}}
+@media (max-width:360px){h1{white-space:normal;line-height:1.15}.barra-in{padding:9px 12px;gap:6px}.barra-der{gap:2px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after,::backdrop{animation:none!important;transition:none!important}button:active{scale:1!important}}
 @media (max-width:1120px){tr[data-fila] td:first-child,tr[data-fila] td:first-child small{white-space:normal}tr[data-fila] .est{margin-left:0;display:inline-block}tr[data-fila] .activo{margin-right:6px}table:has([data-fila]) :is(th,td){padding-left:6px;padding-right:6px}}
