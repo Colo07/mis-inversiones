@@ -140,7 +140,7 @@
       return `<section class="panel hoja"><div class="filtros"><input id="busca" type="search" placeholder="Buscar" aria-label="Buscar movimiento" value="${h(ui.busca)}">
         <select id="f-tipo" aria-label="Tipo"><option value="">Todos los tipos</option>${Object.entries(TIPOS).map(([k, v]) => `<option value="${k}" ${ui.tipo === k ? 'selected' : ''}>${v}</option>`).join('')}</select>${selClase()}<span class="sub">${l.length} movimientos</span></div>
         <div class="tabla"><table><thead><tr><th>Fecha</th><th class="izq">Tipo</th><th class="izq aux">Activo</th><th class="aux">Cantidad</th><th class="aux">Precio</th><th class="aux">Comisión</th><th>Importe</th><th class="aux">CCL</th><th class="izq aux">Origen</th><th></th></tr></thead><tbody>
-        ${l.slice(0, ui.lim).map(m => `<tr><td>${fecha(m.fecha)}</td><td class="izq">${TIPOS[m.tipo]}<small class="solo-cel">${h(m.ticker)}</small></td><td class="izq aux">${h(m.ticker)}</td><td class="aux">${m.tipo === 'SPLIT' ? '× ' + num(m.factor) : m.cantidad ? cant(m.cantidad, m.clase) : ''}</td><td class="aux">${m.precio ? plata(m.precio, m.moneda, 2) : ''}</td><td class="aux">${m.comision ? plata(m.comision, m.moneda, 2) : ''}</td><td>${m.tipo === 'SPLIT' ? '' : m.sinCosto ? 'Costo sin datos' : plata(m.importe, m.moneda, 2)}</td><td class="aux">${m.ccl ? num(m.ccl, 0) + (m.estimado ? ' est.' : '') : ''}</td><td class="izq aux">${h(m.fuente)}<small>${h(m.nota)}</small></td><td><button type="button" data-editar="${h(m.id)}">Editar</button></td></tr>`).join('')}
+        ${l.slice(0, ui.lim).map(m => `<tr><td>${fecha(m.fecha)}</td><td class="izq">${TIPOS[m.tipo]}<small class="solo-cel">${h(m.ticker)}</small></td><td class="izq aux">${h(m.ticker)}</td><td class="aux">${m.tipo === 'SPLIT' ? '× ' + num(m.factor) : m.cantidad ? (m.cuotasEst ? '≈ ' : '') + cant(m.cantidad, m.clase) : ''}</td><td class="aux">${m.precio ? plata(m.precio, m.moneda, 2) : ''}</td><td class="aux">${m.comision ? plata(m.comision, m.moneda, 2) : ''}</td><td>${m.tipo === 'SPLIT' ? '' : m.sinCosto ? 'Costo sin datos' : plata(m.importe, m.moneda, 2)}</td><td class="aux">${m.ccl ? num(m.ccl, 0) + (m.estimado ? ' est.' : '') : ''}</td><td class="izq aux">${h(m.fuente)}<small>${h(m.nota)}</small></td><td><button type="button" data-editar="${h(m.id)}">Editar</button></td></tr>`).join('')}
         </tbody></table></div>${l.length > ui.lim ? '<div class="acciones"><button type="button" data-mas>Mostrar más</button></div>' : ''}</section>`;
     },
     ventas() {
@@ -206,7 +206,7 @@
       <label data-c="ticker">Activo (ticker)<input name="ticker" list="tickers" autocomplete="off" value="${h(x.ticker)}"></label>
       <label data-c="clase">Tipo de activo<select name="clase">${op(CLASES.map(c => [c, c]), x.clase || 'CEDEAR')}</select></label>
       <label data-c="moneda">Moneda<select name="moneda">${op([['ARS', 'Pesos'], ['USD', 'Dólar MEP'], ['CCL', 'Dólar cable']], x.moneda)}</select></label>
-      <label data-c="cantidad">Cantidad<input name="cantidad" type="number" step="any" min="0" value="${x.cantidad || ''}"></label>
+      <label data-c="cantidad"><span id="et-cantidad">Cantidad</span><input name="cantidad" type="number" step="any" min="0" value="${x.cuotasEst ? '' : x.cantidad || ''}"></label>
       <label data-c="precio"><span id="et-precio">Precio</span><input name="precio" type="number" step="any" min="0" value="${x.precio || ''}"></label>
       <label data-c="comision">Comisión total<input name="comision" type="number" step="any" min="0" value="${m ? +(x.comision || 0).toFixed(2) : ''}"></label>
       <label data-c="importe"><span id="et-importe">Importe</span><input name="importe" type="number" step="any" value="${x.sinCosto ? '' : x.importe ?? ''}"></label>
@@ -218,20 +218,35 @@
   }
   let comManual = false;
   const opera = t => t === 'COMPRA' || t === 'VENTA';
+  // Los fondos se operan por importe. Si no se sabe la cantidad, se estima con el último valor de cuotaparte.
+  const esFondo = f => opera(f.tipo.value) && f.clase.value === 'Fondo';
+  function cuotas(f) {
+    const tk = f.ticker.value.trim().toUpperCase(), imp = +f.importe.value || 0, c = +f.cantidad.value || 0, e = editando;
+    if (c > 0) return { cantidad: c, est: false };
+    if (e?.cuotasEst && e.ticker === tk && e.importe === imp && e.fecha === f.fecha.value) return { cantidad: e.cantidad, est: true };
+    const v = D.precios[tk]; return v?.precio > 0 && imp > 0 && f.moneda.value === 'ARS' ? { cantidad: +(imp / v.precio).toFixed(6), est: true, valor: v } : { cantidad: 0 };
+  }
   function campos() {
     const f = $('#form-mov').elements, t = f.tipo.value;
-    const ver = opera(t) ? ['ticker', 'clase', 'moneda', 'cantidad', 'precio', 'comision', 'ccl'] : t === 'SPLIT' ? ['ticker', 'factor'] : t === 'INICIAL' ? ['ticker', 'clase', 'cantidad', 'importe', 'ccl'] : t === 'DEPOSITO' || t === 'RETIRO' ? ['moneda', 'importe', 'ccl'] : ['ticker', 'moneda', 'importe', 'ccl'];
+    const fondo = esFondo(f), ver = fondo ? ['ticker', 'clase', 'moneda', 'importe', 'cantidad', 'ccl'] : opera(t) ? ['ticker', 'clase', 'moneda', 'cantidad', 'precio', 'comision', 'ccl'] : t === 'SPLIT' ? ['ticker', 'factor'] : t === 'INICIAL' ? ['ticker', 'clase', 'cantidad', 'importe', 'ccl'] : t === 'DEPOSITO' || t === 'RETIRO' ? ['moneda', 'importe', 'ccl'] : ['ticker', 'moneda', 'importe', 'ccl'];
     $$('#form-mov [data-c]').forEach(e => e.hidden = !ver.includes(e.dataset.c)); $$('#form-mov [data-c]').forEach(e => e.style.display = e.hidden ? 'none' : '');
     const d = Motor.divisor(f.clase.value), b = (+f.cantidad.value || 0) * (+f.precio.value || 0) / d;
     $('#et-precio').textContent = d > 1 ? 'Precio cada 100' : 'Precio'; $('#et-importe').textContent = t === 'INICIAL' ? 'Costo total en pesos' : 'Importe';
-    if (opera(t)) { if (!comManual) f.comision.value = f.clase.value === 'Fondo' ? 0 : +(b * (f.clase.value === 'Cripto' ? 0.005 : D.comision)).toFixed(2); $('#total').textContent = b ? `${t === 'COMPRA' ? 'Pagás' : 'Cobrás'} ${plata(b + (t === 'COMPRA' ? 1 : -1) * (+f.comision.value || 0), f.moneda.value, 2)}` : ''; } else $('#total').textContent = '';
+    $('#et-cantidad').textContent = fondo ? 'Cuotapartes' : 'Cantidad'; f.cantidad.placeholder = fondo ? 'Opcional' : '';
+    if (fondo) {
+      const c = cuotas(f), imp = +f.importe.value || 0;
+      $('#total').textContent = c.cantidad && imp ? `${c.est ? 'Aproximadamente ' : ''}${num(c.cantidad, 4)} cuotapartes a ${plata(imp / c.cantidad, f.moneda.value, 4)}${c.valor ? ', valor del ' + fecha(c.valor.fecha) : ''}.${c.est ? ' Cuando la orden se liquide, editá el movimiento y poné la cantidad real.' : ''}` : imp && f.ticker.value.trim() ? 'No hay un valor publicado para este fondo: completá las cuotapartes.' : '';
+    } else if (opera(t)) { if (!comManual) f.comision.value = f.clase.value === 'Fondo' ? 0 : +(b * (f.clase.value === 'Cripto' ? 0.005 : D.comision)).toFixed(2); $('#total').textContent = b ? `${t === 'COMPRA' ? 'Pagás' : 'Cobrás'} ${plata(b + (t === 'COMPRA' ? 1 : -1) * (+f.comision.value || 0), f.moneda.value, 2)}` : ''; } else $('#total').textContent = '';
   }
   function enviar(ev) {
     ev.preventDefault(); const f = $('#form-mov').elements, t = f.tipo.value, tk = f.ticker.value.trim().toUpperCase(), err = s => { const e = $('.error', $('#form-mov')); e.textContent = s; Efectos.sacudir(e); };
     const n = k => +f[k].value || 0, conTicker = !['DEPOSITO', 'RETIRO'].includes(t);
     if (!f.fecha.value || f.fecha.value > hoy()) return err('Poné una fecha válida, que no sea futura.');
     if (conTicker && !tk) return err('Falta el activo.');
-    if (opera(t) && !(n('cantidad') > 0 && n('precio') > 0)) return err('Completá cantidad y precio.');
+    const fondo = esFondo(f), cu = fondo ? cuotas(f) : null;
+    if (fondo && !(n('importe') > 0)) return err('Falta el importe.');
+    if (fondo && !cu.cantidad) return err('No hay un valor publicado para este fondo: completá las cuotapartes.');
+    if (opera(t) && !fondo && !(n('cantidad') > 0 && n('precio') > 0)) return err('Completá cantidad y precio.');
     if (t === 'SPLIT' && !(n('factor') > 0)) return err('Falta el multiplicador.');
     if (t === 'INICIAL' && !(n('cantidad') > 0)) return err('Falta la cantidad.');
     if (t !== 'SPLIT' && !(n('ccl') > 0)) return err('Falta el dólar CCL del día.');
@@ -239,8 +254,10 @@
     const clase = opera(t) || t === 'INICIAL' ? f.clase.value : D.activos[tk]?.clase || '', b = n('cantidad') * n('precio') / Motor.divisor(clase);
     let imp = n('importe'); if (['RETENCION', 'GASTO'].includes(t)) imp = -Math.abs(imp);
     const m = { ...(editando || { id: nuevoId(), caja: true, fuente: 'Carga manual' }), fecha: f.fecha.value, tipo: t, ticker: conTicker ? tk : '', clase: conTicker ? clase : '', moneda: t === 'INICIAL' ? 'ARS' : f.moneda.value, cantidad: opera(t) || t === 'INICIAL' ? n('cantidad') : 0, precio: opera(t) ? n('precio') : null, comision: opera(t) ? n('comision') : 0, importe: opera(t) ? b + (t === 'COMPRA' ? 1 : -1) * n('comision') : t === 'SPLIT' ? 0 : imp, ccl: n('ccl'), nota: f.nota.value.trim() };
+    delete m.cuotasEst;
+    if (fondo) { Object.assign(m, { cantidad: cu.cantidad, precio: imp / cu.cantidad, comision: 0, importe: imp }); if (cu.est) m.cuotasEst = true; }
     if (t === 'SPLIT') m.factor = n('factor'); if (t === 'INICIAL') m.sinCosto = !(imp > 0);
-    if (editando && t === editando.tipo && opera(t) && m.cantidad === editando.cantidad && m.precio === editando.precio && Math.abs(m.comision - editando.comision) < 0.006) { m.importe = editando.importe; m.comision = editando.comision; }
+    if (!fondo && editando && t === editando.tipo && opera(t) && m.cantidad === editando.cantidad && m.precio === editando.precio && Math.abs(m.comision - editando.comision) < 0.006) { m.importe = editando.importe; m.comision = editando.comision; }
     if (!editando && clase === 'Cripto') m.caja = false; // la cripto no pasa por el efectivo de Bull
     const lista = editando ? D.movimientos.map(x => x.id === editando.id ? m : x) : [...D.movimientos, m];
     if (!aplicar(lista, err)) return;
