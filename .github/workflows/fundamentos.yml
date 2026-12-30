@@ -1,0 +1,37 @@
+name: Actualizar fundamentos
+on:
+  schedule:
+    - cron: "17 9 * * 6"   # sábados 06:17 de Argentina
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency: fundamentos
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bajar las cuentas
+        env:
+          SEC_CONTACTO: ${{ secrets.SEC_CONTACTO }}
+        run: python3 fundamentos/actualizar.py
+      - name: Probar
+        run: |
+          python3 fundamentos/prueba_actualizar.py
+          node --test tests/*.test.js
+          node -e 'global.window={};require("./fundamentos/datos.js");if(!window.FUNDAMENTALES.empresas.AAPL)throw Error("datos.js incompleto")'
+      - name: Publicar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git diff --quiet -- fundamentos/datos.js && { echo "Sin cambios"; exit 0; }
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add fundamentos/datos.js
+          git commit -m "Actualizar fundamentos"
+          git pull --rebase
+          git push
+          # Los commits hechos por una acción pueden no volver a publicar la página: se pide aparte
+          gh api -X POST "repos/${{ github.repository }}/pages/builds"
