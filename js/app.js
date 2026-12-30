@@ -35,8 +35,8 @@
   }
   const cajaTotal = () => { const c = D.cclActual.valor, a = R.caja.ARS + (R.caja.USD + R.caja.CCL) * c; return { ARS: a, USD: c ? a / c : 0 }; };
 
-  const VISTAS = { resumen: 'Resumen', tenencia: 'Activos', simulador: 'Simulador', movimientos: 'Movimientos', ventas: 'Ventas', ingresos: 'Dividendos', datos: 'Datos' }, EXTRA = ['ventas', 'ingresos', 'datos'];
-  const ICONOS = { resumen: 'M3.5 9.2 10 3.8l6.5 5.4V16a.8.8 0 0 1-.8.8H4.3a.8.8 0 0 1-.8-.8zM8 16.8v-5h4v5', tenencia: 'M3.5 16.5h13M5.5 13.5V9M10 13.5V4M14.5 13.5V7', simulador: 'M4 7h11.5M12.5 4l3 3-3 3M16 13H4.5M7.5 10l-3 3 3 3', movimientos: 'M7.5 5.5h9M7.5 10h9M7.5 14.5h9M3.7 5.5h.1M3.7 10h.1M3.7 14.5h.1', ventas: 'M4 14.5 8.5 10l2.5 2.5 5-5.5M12.5 7H16v3.5', ingresos: 'M10 3.5v13M13.4 6.4c-.6-1-1.8-1.5-3.4-1.5-2 0-3.3.9-3.3 2.4 0 3.4 7 1.8 7 5.3 0 1.6-1.5 2.6-3.7 2.6-1.8 0-3.1-.7-3.7-1.8', datos: 'M4 5.8c0-1.3 2.7-2.3 6-2.3s6 1 6 2.3-2.7 2.3-6 2.3-6-1-6-2.3zM4 5.8v8.4c0 1.3 2.7 2.3 6 2.3s6-1 6-2.3V5.8M4 10c0 1.3 2.7 2.3 6 2.3s6-1 6-2.3' };
+  const VISTAS = { resumen: 'Resumen', tenencia: 'Activos', simulador: 'Simulador', movimientos: 'Movimientos', fundamentos: 'Fundamentos', ventas: 'Ventas', ingresos: 'Dividendos', datos: 'Datos' }, EXTRA = ['fundamentos', 'ventas', 'ingresos', 'datos'];
+  const ICONOS = { fundamentos: 'M3.5 16.5h13M4.5 13l3.5-4 3 2.5 5-6.5M12.5 5H16v3.5', resumen: 'M3.5 9.2 10 3.8l6.5 5.4V16a.8.8 0 0 1-.8.8H4.3a.8.8 0 0 1-.8-.8zM8 16.8v-5h4v5', tenencia: 'M3.5 16.5h13M5.5 13.5V9M10 13.5V4M14.5 13.5V7', simulador: 'M4 7h11.5M12.5 4l3 3-3 3M16 13H4.5M7.5 10l-3 3 3 3', movimientos: 'M7.5 5.5h9M7.5 10h9M7.5 14.5h9M3.7 5.5h.1M3.7 10h.1M3.7 14.5h.1', ventas: 'M4 14.5 8.5 10l2.5 2.5 5-5.5M12.5 7H16v3.5', ingresos: 'M10 3.5v13M13.4 6.4c-.6-1-1.8-1.5-3.4-1.5-2 0-3.3.9-3.3 2.4 0 3.4 7 1.8 7 5.3 0 1.6-1.5 2.6-3.7 2.6-1.8 0-3.1-.7-3.7-1.8', datos: 'M4 5.8c0-1.3 2.7-2.3 6-2.3s6 1 6 2.3-2.7 2.3-6 2.3-6-1-6-2.3zM4 5.8v8.4c0 1.3 2.7 2.3 6 2.3s6-1 6-2.3V5.8M4 10c0 1.3 2.7 2.3 6 2.3s6-1 6-2.3' };
   function pintar() {
     recalcular();
     const nav = $('#nav');
@@ -79,12 +79,16 @@
 
   const detalle = (p, ab = true) => `<tr class="detalle" data-abierto="${ab}"><td colspan="8"><div class="pliegue"><div><dl><dt>Cantidad</dt><dd>${cant(p.cantidad, p.clase)}</dd><dt>Costo promedio</dt><dd>${plata(p.ppcARS, 'ARS', 2)}</dd><dt>Precio hoy</dt><dd>${plata(p.precio, 'ARS', 2)}</dd>
     <dt>Ganancia en pesos</dt><dd>${gan(p.gananciaARS, 'ARS')} ${pct(p.pctARS)}</dd><dt>Ganancia en dólares</dt><dd>${gan(p.gananciaUSD, 'USD')} ${pct(p.pctUSD)}</dd></dl>
-    <div class="acciones"><button type="button" class="pri" data-simular="${h(p.ticker)}">Simular venta</button><button type="button" data-ver="${h(p.ticker)}">Ver sus movimientos</button></div></div></div></td></tr>`;
+    <div class="acciones"><button type="button" class="pri" data-simular="${h(p.ticker)}">Simular venta</button><button type="button" data-ver="${h(p.ticker)}">Ver sus movimientos</button>${p.clase === 'CEDEAR' && Fundamentos.de(p.ticker) ? `<button type="button" data-fund-ir="${h(p.ticker)}">Ver fundamentos</button>` : ''}</div></div></div></td></tr>`;
 
   const textoNube = () => Nube.enCurso ? 'Sincronizando' : Nube.error ? Nube.error : Nube.ultima ? 'Sincronizado a las ' + Nube.ultima.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hour12: false }) : 'Sin sincronizar todavía';
   const BIENVENIDA = () => `<section class="panel hoja"><h2>Todavía no hay datos en este dispositivo</h2>${Nube.lista ? '<p>Si ya sincronizás en otro dispositivo, entrá con el mismo mail y aparece todo.</p><div class="filtros"><button type="button" class="pri" data-cuenta>Iniciar sesión</button></div>' : ''}<p>También podés pasar una copia: en el otro dispositivo entrá a "Datos", tocá "Exportar copia", pasate el archivo e importalo acá. Queda guardado solo en este navegador.</p>
     <div class="filtros"><button type="button" data-importar>Importar copia</button><button type="button" data-nuevo>Empezar de cero</button><input type="file" id="archivo" accept=".json,application/json" hidden></div></section>`;
   const PINTAR = {
+    fundamentos() {
+      Fundamentos.traerPrecios().then(si => { if (si && ui.vista === 'fundamentos' && !$('#vista').contains(document.activeElement)) pintar(); });
+      return Fundamentos.vista({ ui, num, pct, h, fecha, nombre, tuyos: P.filter(p => p.clase === 'CEDEAR').map(p => p.ticker) });
+    },
     resumen() {
       const inv = suma(P, p => M$(p, 'valor')), caja = cajaTotal()[ui.moneda];
       const sc = R.ventas.filter(v => v.sinCosto).length;
@@ -337,6 +341,7 @@
     if (cerrar) { cerrar.dataset.abierto = false; setTimeout(() => cerrar.remove(), 260); }
     if (abrir && fila) { fila.insertAdjacentHTML('afterend', detalle(P.find(p => p.ticker === t), false)); const n = fila.nextElementSibling; n.offsetWidth; n.dataset.abierto = true; }
   };
+  const abrirFund = t => { ui.fundAbierto = ui.fundAbierto === t ? null : t; pintar(); $(`[data-fund-abrir="${CSS.escape(t)}"]`).focus({ preventScroll: true }); };
   addEventListener('resize', marcar); celu.addEventListener('change', () => { if (!$('#vista').contains(document.activeElement)) pintar(); });
   document.fonts?.ready.then(marcar);
 
@@ -345,7 +350,7 @@
 
   /* ---------- eventos ---------- */
   document.addEventListener('click', e => {
-    const b = e.target.closest('button'); if (ui.menu && !e.target.closest('#nav')) menu(false); if (!b) { const f = e.target.closest('tr[data-fila]'); if (f && !String(getSelection())) alternar(f.dataset.fila); return; } const d = b.dataset;
+    const b = e.target.closest('button'); if (ui.menu && !e.target.closest('#nav')) menu(false); if (!b) { const f = e.target.closest('tr[data-fila],tr[data-fund-fila]'); if (f && !String(getSelection())) f.dataset.fila ? alternar(f.dataset.fila) : abrirFund(f.dataset.fundFila); return; } const d = b.dataset;
     if (b.id === 'btn-precios') actualizar();
     else if (d.moneda) { ui.moneda = d.moneda; pintar(); }
     else if (b.id === 'btn-tema') { const t = document.documentElement.dataset.tema === 'oscuro' ? 'claro' : 'oscuro'; try { localStorage.setItem('mis-inversiones-tema', t); } catch (x) { } Efectos.tema(() => ponerTema(t)); }
@@ -353,6 +358,9 @@
     else if (d.ir) { ui.vista = 'tenencia'; ui.abierto = d.ir; ui.busca = ui.clase = ''; pintar(); $('#tip').hidden = true; const f = $(`[data-abrir="${CSS.escape(d.ir)}"]`); f.focus({ preventScroll: true }); f.closest('tr').scrollIntoView({ block: 'center' }); }
     else if ('clase' in d) { ui.clase = d.clase; pintar(); $(`[data-clase="${d.clase}"]`).focus(); }
     else if (d.abrir) alternar(d.abrir);
+    else if (d.fundAbrir) abrirFund(d.fundAbrir);
+    else if (d.fund) { ui.fund = d.fund; ui.fundAbierto = null; ui.lim = 100; pintar(); $(`[data-fund="${d.fund}"]`).focus(); }
+    else if (d.fundIr) { ui.vista = 'fundamentos'; ui.fund = 'tuyos'; ui.fundAbierto = d.fundIr; ui.busca = ''; pintar(); const f = $(`[data-fund-abrir="${CSS.escape(d.fundIr)}"]`); f.focus({ preventScroll: true }); f.closest('tr').scrollIntoView({ block: 'center' }); }
     else if (d.ver) { ui.vista = 'movimientos'; ui.busca = d.ver; ui.tipo = ui.clase = ''; ui.lim = 100; pintar(); scrollTo(0, 0); }
     else if (d.vista) { ui.menu = false; ui.abierto = null; scrollTo(0, 0); ui.vista = d.vista; ui.busca = ui.tipo = ui.clase = ''; ui.lim = 100; pintar(); }
     else if (d.orden) { ui.dir = ui.orden === d.orden ? -ui.dir : d.orden === 'ticker' ? 1 : -1; ui.orden = d.orden; const k = d.orden; Efectos.reordenar(() => $$('tr[data-fila]'), pintar); $(`[data-orden="${k}"]`).focus({ preventScroll: true }); }
@@ -389,7 +397,7 @@
   });
   document.addEventListener('change', e => {
     const t = e.target;
-    if (t.id === 'f-clase') { ui.clase = t.value; pintar(); } else if (t.id === 'f-tipo') { ui.tipo = t.value; pintar(); } else if (t.id === 'f-anio') { ui.anio = t.value; pintar(); }
+    if (t.id === 'f-clase') { ui.clase = t.value; pintar(); } else if (t.id === 'f-tipo') { ui.tipo = t.value; pintar(); } else if (t.id === 'f-fund') { ui.fundOrden = t.value; pintar(); $('#f-fund').focus(); } else if (t.id === 'f-anio') { ui.anio = t.value; pintar(); }
     else if (t.dataset.precio && +t.value > 0) { D.precios[t.dataset.precio] = { precio: +t.value, fecha: hoy(), fuente: 'manual' }; guardar(); recalcular(); }
     else if (t.id === 'archivo' && t.files[0]) t.files[0].text().then(x => { const n = JSON.parse(x); if (n.version !== 1 || !Array.isArray(n.movimientos) || !n.ccl || !n.precios || !n.activos) throw 0; if (confirm(`La copia tiene ${n.movimientos.length} movimientos y reemplaza los datos actuales${Nube.usuario() ? ', también en tus otros dispositivos' : ''}. ¿Seguir?`)) { D = n; guardar(); pintar(); } }).catch(() => alert('Ese archivo no es una copia válida de la app.')).finally(() => { t.value = ''; });
   });

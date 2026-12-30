@@ -4,3 +4,5 @@ mis-inversiones-*.json
 .claude/
 # el importador menciona operaciones propias
 herramientas/
+fundamentos/__pycache__/
+fundamentos/datos.tmp
